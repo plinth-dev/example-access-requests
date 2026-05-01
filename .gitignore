@@ -1,0 +1,19 @@
+# Per-tier artefacts
+access-requests-api/bin/
+access-requests-web/.next/
+access-requests-web/node_modules/
+access-requests-web/dist/
+access-requests-web/*.tsbuildinfo
+
+# Local env
+.env
+*.local.yaml
+secrets/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo

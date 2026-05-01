@@ -1,0 +1,45 @@
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  resource: AccessRequest
+  version: default
+
+  # Roles modelled here:
+  #
+  #   requester  — every authed user has this. Can create requests; can
+  #                read + list their own.
+  #   approver   — can read + list any request; can decide (approve/deny).
+  #   admin      — same as approver. Reserved for read-anything auditors;
+  #                expand later with a "rotate" or "revoke" action if you
+  #                need a third tier.
+  #
+  # The "decide" action is what the service layer checks for both approve
+  # and deny — distinguishing them in the policy buys nothing because both
+  # require the same authority.
+  rules:
+    - actions: ["create", "list"]
+      effect: EFFECT_ALLOW
+      roles:
+        - requester
+        - approver
+        - admin
+
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      condition:
+        match:
+          expr: request.resource.attr.requester_id == request.principal.id
+      roles:
+        - requester
+
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      roles:
+        - approver
+        - admin
+
+    - actions: ["decide"]
+      effect: EFFECT_ALLOW
+      roles:
+        - approver
+        - admin
